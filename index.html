@@ -1,0 +1,472 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>FunFacts Daily — News-Style Fun Facts</title>
+  <meta name="description" content="A responsive, animated, news-channel style website featuring fun facts across Science, History, Animals, Space, Tech and more. Single-file, host-ready." />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root{
+      --bg: #0b1220; /* slate-950 */
+      --bg-soft: #0f172a; /* slate-900 */
+      --panel: #111827; /* gray-900 */
+      --muted: #94a3b8; /* slate-400 */
+      --text: #e5e7eb; /* gray-200 */
+      --brand: #22d3ee; /* cyan-400 */
+      --brand-2: #f59e0b; /* amber-500 */
+      --accent: #22c55e; /* green-500 */
+      --danger: #ef4444; /* red-500 */
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    [data-theme="light"]{
+      --bg: #f8fafc; /* slate-50 */
+      --bg-soft: #ffffff; /* white */
+      --panel: #f1f5f9; /* slate-100 */
+      --muted: #475569; /* slate-600 */
+      --text: #0f172a; /* slate-900 */
+      --brand: #0ea5e9; /* sky-500 */
+      --brand-2: #d97706; /* amber-600 */
+      --accent: #16a34a; /* green-600 */
+      --danger: #dc2626; /* red-600 */
+      --shadow: 0 8px 22px rgba(2,6,23,.12);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}body{
+  margin:0; background:linear-gradient(120deg,var(--bg),var(--bg-soft)); color:var(--text);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+  line-height:1.5; overflow-x:hidden;
+}
+a{color:inherit; text-decoration:none}
+img{max-width:100%; display:block}
+.container{width:min(1200px, 90vw); margin-inline:auto}
+.btn{display:inline-flex; align-items:center; gap:.5rem; padding:.7rem 1rem; border-radius:999px; border:1px solid color-mix(in srgb, var(--text) 12%, transparent); backdrop-filter:saturate(140%) blur(6px); background:color-mix(in srgb, var(--panel) 85%, transparent); box-shadow:var(--shadow); cursor:pointer; transition:.25s transform, .25s filter, .25s opacity}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.badge{display:inline-flex; align-items:center; gap:.35rem; font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; padding:.35rem .6rem; border-radius:999px; border:1px solid currentColor}
+
+/* Header */
+header.top{
+  position:sticky; top:0; z-index:50; backdrop-filter:saturate(150%) blur(8px);
+  background:linear-gradient(180deg, color-mix(in srgb, var(--bg-soft) 80%, transparent), transparent);
+  border-bottom:1px solid color-mix(in srgb, var(--text) 10%, transparent);
+}
+.topbar{display:flex; align-items:center; justify-content:space-between; padding:.6rem 0; gap:1rem}
+.brand{display:flex; align-items:center; gap:.75rem}
+.logo{width:42px; height:42px; border-radius:12px; background:conic-gradient(from 210deg at 50% 50%, var(--brand), var(--brand-2), var(--accent), var(--brand)); box-shadow:0 8px 24px color-mix(in srgb, var(--brand) 35%, transparent)}
+.title{font-weight:800; font-size:1.25rem; letter-spacing:.02em}
+.live{display:flex; align-items:center; gap:.5rem}
+.live-dot{width:10px; height:10px; border-radius:50%; background:var(--danger); box-shadow:0 0 0 6px color-mix(in srgb, var(--danger) 20%, transparent); animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--danger) 25%, transparent)}70%{box-shadow:0 0 0 10px color-mix(in srgb, var(--danger) 0%, transparent)}100%{box-shadow:0 0 0 0 color-mix(in srgb, var(--danger) 0%, transparent)}}
+
+.nav{display:flex; gap:.5rem; flex-wrap:wrap}
+.nav a{padding:.55rem .9rem; border-radius:999px; font-weight:600; font-size:.9rem; border:1px solid color-mix(in srgb, var(--text) 10%, transparent)}
+.nav a.active{background:color-mix(in srgb, var(--brand) 20%, transparent); border-color:color-mix(in srgb, var(--brand) 40%, transparent)}
+
+.searchbar{display:flex; align-items:center; gap:.6rem; padding:.45rem .7rem; border-radius:999px; border:1px solid color-mix(in srgb, var(--text) 12%, transparent)}
+.searchbar input{all:unset; width:180px}
+
+/* Ticker */
+.ticker-wrap{border-block:1px solid color-mix(in srgb, var(--text) 10%, transparent); background:color-mix(in srgb, var(--panel) 65%, transparent)}
+.ticker{display:flex; gap:2rem; white-space:nowrap; animation:ticker 25s linear infinite; padding:.65rem 0}
+.ticker:hover{animation-play-state:paused}
+.ticker .item{display:flex; align-items:center; gap:.6rem}
+.ticker .item .tag{background:var(--danger); color:white; padding:.2rem .45rem; border-radius:6px; font-weight:700; font-size:.7rem}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* Layout */
+main{padding:1.2rem 0 3.5rem}
+.grid{display:grid; grid-template-columns:repeat(12,1fr); gap:1.2rem}
+.hero{grid-column:1/ -1; display:grid; grid-template-columns:repeat(12,1fr); gap:1.2rem}
+
+.lead{
+  grid-column:1/ span 7; position:relative; overflow:hidden; border-radius:var(--radius);
+  background: radial-gradient(1200px 500px at 10% 0%, color-mix(in srgb, var(--brand) 18%, transparent), transparent),
+              linear-gradient( to bottom right, color-mix(in srgb, var(--panel) 80%, transparent), color-mix(in srgb, var(--panel) 55%, transparent));
+  min-height:360px; box-shadow:var(--shadow);
+}
+.lead::after{content:""; position:absolute; inset:-20%; background:radial-gradient(500px 200px at 80% 20%, color-mix(in srgb, var(--brand-2) 20%, transparent), transparent); transform:rotate(8deg)}
+.lead .content{position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:1.2rem}
+.lead h2{margin:0 0 .4rem; font-size:clamp(1.3rem, 2.2vw + .6rem, 2rem)}
+.lead p{margin:.2rem 0 .9rem; color:var(--muted)}
+
+.side{grid-column: span 5; display:grid; grid-template-columns:1fr; gap:1.2rem}
+.mini-card{display:flex; gap:1rem; padding:1rem; background:color-mix(in srgb, var(--panel) 70%, transparent); border:1px solid color-mix(in srgb, var(--text) 10%, transparent); border-radius:var(--radius); box-shadow:var(--shadow)}
+.mini-emoji{font-size:2rem}
+
+/* Cards */
+.cards{grid-column:1/ -1; display:grid; grid-template-columns:repeat(12,1fr); gap:1.2rem; margin-top:.4rem}
+.card{grid-column: span 4; background:color-mix(in srgb, var(--panel) 70%, transparent); border:1px solid color-mix(in srgb, var(--text) 10%, transparent); border-radius:var(--radius); padding:1rem; box-shadow:var(--shadow); transform:translateY(12px); opacity:0; transition:.6s ease;}
+.card.show{transform:none; opacity:1}
+.card header{display:flex; gap:.6rem; align-items:center; justify-content:space-between; margin-bottom:.6rem}
+.card .headline{font-weight:800; font-size:1.05rem}
+.card .excerpt{color:var(--muted); font-size:.95rem}
+
+.tools{display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.9rem}
+
+.pill{padding:.35rem .6rem; border-radius:999px; background:color-mix(in srgb, var(--brand) 22%, transparent); border:1px solid color-mix(in srgb, var(--brand) 38%, transparent); font-weight:700; font-size:.75rem}
+.kicker{display:flex; align-items:center; gap:.5rem; font-size:.78rem; color:var(--muted)}
+.kicker .dot{width:6px; height:6px; border-radius:999px; background:var(--accent)}
+
+/* Sections */
+.section-title{margin:2rem 0 .5rem; display:flex; align-items:center; justify-content:space-between}
+.section-title h3{margin:0; font-size:1.1rem}
+
+/* Sidebar row */
+.sidebar-row{grid-column:1/ -1; display:grid; grid-template-columns:repeat(12,1fr); gap:1.2rem}
+.sidebar{grid-column: span 4; background:color-mix(in srgb, var(--panel) 70%, transparent); border:1px solid color-mix(in srgb, var(--text) 10%, transparent); border-radius:var(--radius); padding:1rem; box-shadow:var(--shadow)}
+.feed{grid-column: span 8;}
+
+/* Modal */
+dialog.modal{border:none; border-radius:20px; padding:0; max-width:min(720px, 92vw); box-shadow:var(--shadow); background:var(--bg-soft); color:var(--text)}
+.modal header{display:flex; align-items:center; justify-content:space-between; padding:1rem 1.2rem; border-bottom:1px solid color-mix(in srgb, var(--text) 10%, transparent)}
+.modal .content{padding:1rem 1.2rem}
+
+/* Footer */
+footer{margin-top:2rem; border-top:1px solid color-mix(in srgb, var(--text) 10%, transparent); padding:1.6rem 0; font-size:.95rem}
+.credits{color:var(--muted)}
+.cta-banner{margin:.8rem 0 0; padding:.9rem 1rem; border-radius:var(--radius); background:linear-gradient(135deg, color-mix(in srgb, var(--brand) 15%, transparent), color-mix(in srgb, var(--accent) 10%, transparent)); border:1px dashed color-mix(in srgb, var(--brand) 45%, transparent)}
+
+/* Toast */
+.toast{position:fixed; right:1rem; bottom:1rem; padding:.9rem 1rem; border-radius:14px; background:color-mix(in srgb, var(--panel) 85%, transparent); border:1px solid color-mix(in srgb, var(--text) 12%, transparent); box-shadow:var(--shadow); transform:translateY(20px); opacity:0; pointer-events:none; transition:.35s ease}
+.toast.show{transform:none; opacity:1; pointer-events:auto}
+
+/* Responsive */
+@media (max-width: 1024px){
+  .lead{grid-column:1/ -1}
+  .side{grid-column:1/ -1; grid-template-columns:repeat(2,1fr)}
+  .card{grid-column: span 6}
+  .sidebar{grid-column: span 12}
+  .feed{grid-column: span 12}
+}
+@media (max-width: 640px){
+  .nav{display:none}
+  .searchbar input{width:120px}
+  .side{grid-template-columns:1fr}
+  .card{grid-column: span 12}
+}
+
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="container topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div class="title">FunFacts Daily</div>
+          <div class="kicker"><span class="dot"></span><span id="clock">Live • --:--</span></div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Primary">
+        <a href="#" data-cat="All" class="active">All</a>
+        <a href="#" data-cat="Science">Science</a>
+        <a href="#" data-cat="History">History</a>
+        <a href="#" data-cat="Animals">Animals</a>
+        <a href="#" data-cat="Space">Space</a>
+        <a href="#" data-cat="Tech">Tech</a>
+        <a href="#" data-cat="Random">Random</a>
+      </nav>
+      <div style="display:flex; align-items:center; gap:.6rem">
+        <label class="searchbar" aria-label="Search">
+          <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21l-4.3-4.3M10.5 18a7.5 7.5 0 110-15 7.5 7.5 0 010 15z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+          <input id="search" placeholder="Search facts…" aria-label="Search facts" />
+        </label>
+        <button id="themeBtn" class="btn" aria-label="Toggle theme">🌓 Theme</button>
+      </div>
+    </div>
+    <div class="ticker-wrap">
+      <div class="container" style="overflow:hidden">
+        <div id="ticker" class="ticker" aria-live="polite"></div>
+      </div>
+    </div>
+  </header>  <main class="container">
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <article class="lead" id="lead">
+        <div class="content">
+          <span class="badge">Top Fact</span>
+          <h2 id="leadTitle">Loading…</h2>
+          <p id="leadExcerpt">Please wait while we fetch something delightful.</p>
+          <div class="tools">
+            <button class="btn" id="readMore">Read More</button>
+            <button class="btn" id="shareBtn">Share</button>
+            <button class="btn" id="saveBtn">🔖 Save</button>
+          </div>
+        </div>
+      </article>
+      <aside class="side" id="sideList" aria-label="Highlights"></aside>
+    </section><!-- LATEST GRID -->
+<div class="section-title">
+  <h3>Latest Fun Facts</h3>
+  <div>
+    <span class="pill" id="resultsCount">0 results</span>
+  </div>
+</div>
+<section class="cards" id="cards"></section>
+
+<!-- SIDEBAR + FEED -->
+<section class="sidebar-row" style="margin-top:1.6rem">
+  <aside class="sidebar">
+    <h3 style="margin-top:0">My Saved Facts</h3>
+    <p class="credits">Bookmark fun facts to read later. Stored on your device.</p>
+    <ul id="bookmarks" style="list-style:none; padding:0; margin:0; display:grid; gap:.6rem"></ul>
+  </aside>
+  <div class="feed">
+    <h3 style="margin-top:0">Trending Now</h3>
+    <div id="trending" class="cards" style="margin-top:.6rem"></div>
+  </div>
+</section>
+
+<dialog class="modal" id="modal">
+  <header>
+    <h3 id="modalTitle" style="margin:0"></h3>
+    <button class="btn" id="closeModal">Close</button>
+  </header>
+  <div class="content">
+    <p id="modalBody" style="margin-top:0"></p>
+  </div>
+</dialog>
+
+  </main>  <footer class="container">
+    <div class="credits">© <span id="year"></span> FunFacts Daily — A news-style site for delightful knowledge bites.</div>
+    <div class="cta-banner">
+      <strong>Want a website like this?</strong> Contact <a href="https://wa.me/2349058562478" target="_blank" rel="noopener">+2349058562478</a> (WhatsApp or call)
+    </div>
+  </footer>  <div class="toast" id="toast" role="status" aria-live="polite">Saved to your list ✅</div>  <script>
+    // --- DATA -------------------------------------------------------------
+    const FACTS = [
+      { id: 1, cat: 'Science', title: 'Bananas are naturally radioactive', excerpt: 'Bananas contain potassium-40, a radioactive isotope—totally safe in snack quantities!', body: 'Bananas contain potassium-40 (⁴⁰K), a naturally occurring radioactive isotope. Eating a banana exposes you to roughly 0.1 microsieverts of radiation—about one-millionth of a chest X-ray. Scientists jokingly use the “banana equivalent dose” to explain small radiation amounts.', emoji: '🍌' },
+      { id: 2, cat: 'History', title: 'Cleopatra lived closer to the iPhone than to the pyramids', excerpt: 'She died in 30 BCE—over 2,000 years after the Great Pyramid was built.', body: 'The Great Pyramid of Giza was completed around 2560 BCE. Cleopatra VII died in 30 BCE. The time gap between them is about 2,530 years—while 30 BCE to 2007 CE (first iPhone) is about 2,037 years.', emoji: '📜' },
+      { id: 3, cat: 'Animals', title: 'Octopuses have three hearts', excerpt: 'Two pump blood to the gills; one pumps it to the rest of the body.', body: 'Octopuses have a systemic heart and two branchial hearts. Their blood is copper-based (hemocyanin), which is why it appears blue and helps them function in cold, low-oxygen water.', emoji: '🐙' },
+      { id: 4, cat: 'Space', title: 'A day on Venus is longer than its year', excerpt: 'Venus spins so slowly that it rotates slower than it orbits the Sun.', body: 'Venus rotates once every ~243 Earth days but orbits the Sun every ~225 Earth days. That means a Venusian day is longer than its year!', emoji: '🪐' },
+      { id: 5, cat: 'Tech', title: 'Email predates the World Wide Web', excerpt: 'People were emailing as early as the 1970s, long before the web exploded.', body: 'Email systems existed on ARPANET and other networks in the early 1970s. The World Wide Web was proposed by Tim Berners-Lee in 1989 and popularized in the 1990s.', emoji: '📧' },
+      { id: 6, cat: 'Random', title: 'Honey never spoils', excerpt: 'Archaeologists found pots of edible honey in ancient Egyptian tombs.', body: 'Thanks to honey’s low water content and acidity, sealed honey can remain edible for thousands of years if kept away from moisture.', emoji: '🍯' },
+      { id: 7, cat: 'Science', title: 'Water can exist in all three states at once', excerpt: 'At the triple point, solid, liquid, and gas phases coexist in equilibrium.', body: 'The “triple point” is a specific temperature and pressure where three phases of a substance coexist. For water, this happens at 0.01°C and 611.657 pascals.', emoji: '💧' },
+      { id: 8, cat: 'History', title: 'Oxford University is older than the Aztec Empire', excerpt: 'Teaching at Oxford began by 1096; the Aztec Empire started in 1428.', body: 'Evidence of teaching at Oxford dates back to 1096. The Aztec Triple Alliance formed in 1428—over 300 years later.', emoji: '🏛️' },
+      { id: 9, cat: 'Animals', title: 'Cows have best friends', excerpt: 'Studies suggest cows become stressed when separated from preferred companions.', body: 'Behavioral studies indicate cattle form social bonds. Heart rate and stress markers can change when separated from preferred partners.', emoji: '🐄' },
+      { id: 10, cat: 'Space', title: 'Neutron stars spin insanely fast', excerpt: 'Some pulsars rotate hundreds of times per second.', body: 'Millisecond pulsars can rotate over 700 times per second due to conservation of angular momentum after a supernova collapse.', emoji: '🌌' },
+      { id: 11, cat: 'Tech', title: 'The first alarm clock could only ring at 4 a.m.', excerpt: 'Invented by Levi Hutchins in 1787, it was set permanently to one time.', body: 'Hutchins’ device was designed solely to wake him up for work at 4 a.m.—adjustable alarm clocks came much later.', emoji: '⏰' },
+      { id: 12, cat: 'Random', title: 'There’s a basketball court in the U.S. Supreme Court building', excerpt: 'It’s nicknamed “the highest court in the land.”', body: 'On the top floor of the U.S. Supreme Court is a gym with a basketball court. Courtroom puns were inevitable.', emoji: '🏀' },
+      { id: 13, cat: 'Science', title: 'Hot water can freeze faster than cold', excerpt: 'Called the Mpemba effect—still debated and condition-dependent.', body: 'Under certain conditions, warm water may freeze faster than cooler water. Explanations involve evaporation, convection, and supercooling effects.', emoji: '🥶' },
+      { id: 14, cat: 'Animals', title: 'Turritopsis dohrnii is the “immortal jellyfish”', excerpt: 'It can revert to its juvenile form after reaching maturity.', body: 'This jellyfish can transdifferentiate its cells, effectively restarting its life cycle—though it’s not literally immortal.', emoji: '🪼' },
+      { id: 15, cat: 'Space', title: 'There are more trees on Earth than stars in the Milky Way', excerpt: 'Estimates suggest ~3 trillion trees vs. ~100–400 billion stars.', body: 'A 2015 study estimated over 3 trillion trees on Earth; the Milky Way’s star count is estimated in the hundreds of billions.', emoji: '🌳' },
+      { id: 16, cat: 'Tech', title: 'The first computer bug was a real bug', excerpt: 'A moth found in a Harvard Mark II relay in 1947.', body: 'Engineers taped the moth into the logbook, coining the term “debugging” even though the term existed earlier in other contexts.', emoji: '🪲' },
+    ];
+
+    // --- HELPERS ---------------------------------------------------------
+    const $ = (q, el=document) => el.querySelector(q);
+    const $$ = (q, el=document) => Array.from(el.querySelectorAll(q));
+    const fmt = (n) => new Intl.NumberFormat().format(n);
+
+    function setTheme(theme){
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('ffd-theme', theme);
+    }
+
+    function toggleTheme(){
+      const current = document.documentElement.getAttribute('data-theme');
+      setTheme(current === 'light' ? 'dark' : 'light');
+    }
+
+    function nowClock(){
+      const d = new Date();
+      $('#clock').textContent = 'Live • ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    }
+
+    function toast(msg){
+      const t = $('#toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(()=>t.classList.remove('show'), 1800);
+    }
+
+    // --- RENDER ----------------------------------------------------------
+    function renderTicker(items){
+      const wrap = $('#ticker');
+      const list = [...items, ...items]; // duplicate for seamless loop
+      wrap.innerHTML = list.map((f,i)=>`<div class="item"><span class="tag">BREAKING</span><span>${f.emoji} ${f.title}</span></div>`).join('');
+    }
+
+    function renderSide(highlights){
+      const el = $('#sideList');
+      el.innerHTML = '';
+      highlights.forEach(f=>{
+        const card = document.createElement('article');
+        card.className = 'mini-card';
+        card.innerHTML = `
+          <div class="mini-emoji" aria-hidden="true">${f.emoji}</div>
+          <div>
+            <div class="kicker"><span class="dot"></span><span>${f.cat}</span></div>
+            <div style="font-weight:800">${f.title}</div>
+            <div class="credits" style="margin-top:.2rem">${f.excerpt}</div>
+          </div>`;
+        card.addEventListener('click',()=>openModal(f));
+        el.appendChild(card);
+      })
+    }
+
+    function cardTemplate(f){
+      return `
+        <article class="card will-reveal" data-id="${f.id}">
+          <header>
+            <span class="badge">${f.cat}</span>
+            <button class="btn" data-action="save" aria-label="Save fact">🔖</button>
+          </header>
+          <div class="headline">${f.emoji} ${f.title}</div>
+          <p class="excerpt">${f.excerpt}</p>
+          <div class="tools">
+            <button class="btn" data-action="read">Read</button>
+            <button class="btn" data-action="share">Share</button>
+          </div>
+        </article>`;
+    }
+
+    function renderCards(list){
+      const el = $('#cards');
+      el.innerHTML = list.map(cardTemplate).join('');
+      $('#resultsCount').textContent = `${fmt(list.length)} result${list.length===1?'':'s'}`;
+      attachCardEvents(el);
+      revealOnScroll();
+    }
+
+    function renderTrending(list){
+      const el = $('#trending');
+      el.innerHTML = list.map(cardTemplate).join('');
+      attachCardEvents(el);
+      revealOnScroll();
+    }
+
+    function attachCardEvents(scope){
+      scope.addEventListener('click', (e)=>{
+        const card = e.target.closest('.card');
+        if(!card) return;
+        const id = +card.dataset.id; const fact = FACTS.find(x=>x.id===id);
+        const action = e.target.dataset.action;
+        if(action==='read'){ openModal(fact); }
+        if(action==='share'){ shareFact(fact); }
+        if(action==='save'){ saveFact(fact); }
+      });
+    }
+
+    function openModal(f){
+      $('#modalTitle').textContent = `${f.emoji} ${f.title}`;
+      $('#modalBody').textContent = f.body;
+      $('#modal').showModal();
+    }
+
+    function shareFact(f){
+      const text = `${f.emoji} ${f.title} — ${f.excerpt}`;
+      const url = location.href;
+      if(navigator.share){ navigator.share({title: f.title, text, url}).catch(()=>{}); }
+      else { navigator.clipboard.writeText(`${text} ${url}`).then(()=> toast('Link copied! 🔗')); }
+    }
+
+    function saveFact(f){
+      const key = 'ffd-saved';
+      const saved = JSON.parse(localStorage.getItem(key) || '[]');
+      if(!saved.find(x=>x.id===f.id)) saved.push(f);
+      localStorage.setItem(key, JSON.stringify(saved));
+      renderBookmarks();
+      toast('Saved to your list ✅');
+    }
+
+    function renderBookmarks(){
+      const key = 'ffd-saved';
+      const list = JSON.parse(localStorage.getItem(key) || '[]');
+      const el = $('#bookmarks');
+      if(list.length===0){ el.innerHTML = '<li class="credits">No saves yet. Click 🔖 to add.</li>'; return; }
+      el.innerHTML = list.map(f=>`<li style="display:flex; align-items:center; justify-content:space-between; gap:.6rem; padding:.5rem .6rem; background:color-mix(in srgb, var(--panel) 85%, transparent); border-radius:12px"><span>${f.emoji} <strong>${f.title}</strong></span><button class="btn" data-id="${f.id}">Remove</button></li>`).join('');
+      el.onclick = (e)=>{
+        const id = +e.target.dataset.id; if(!id) return;
+        const updated = list.filter(x=>x.id!==id);
+        localStorage.setItem(key, JSON.stringify(updated));
+        renderBookmarks();
+        toast('Removed');
+      }
+    }
+
+    // --- FILTERS ---------------------------------------------------------
+    function applyFilters(){
+      const q = $('#search').value.trim().toLowerCase();
+      const activeCat = $('.nav a.active')?.dataset.cat || 'All';
+      const filtered = FACTS.filter(f=>{
+        const matchesCat = activeCat==='All' || f.cat===activeCat;
+        const matchesText = !q || (f.title+f.excerpt+f.body).toLowerCase().includes(q);
+        return matchesCat && matchesText;
+      });
+      renderCards(filtered);
+    }
+
+    function setupNav(){
+      $$('.nav a').forEach(a=>a.addEventListener('click', (e)=>{
+        e.preventDefault();
+        $$('.nav a').forEach(x=>x.classList.remove('active'));
+        e.currentTarget.classList.add('active');
+        applyFilters();
+      }));
+    }
+
+    // --- REVEAL ON SCROLL -----------------------------------------------
+    function revealOnScroll(){
+      const els = $$('.will-reveal');
+      const obs = new IntersectionObserver((entries)=>{
+        for(const ent of entries){ if(ent.isIntersecting){ ent.target.classList.add('show'); obs.unobserve(ent.target); } }
+      }, {threshold:.15});
+      els.forEach(el=> obs.observe(el));
+    }
+
+    // --- INIT ------------------------------------------------------------
+    (function(){
+      // Theme
+      const pref = localStorage.getItem('ffd-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      setTheme(pref);
+      $('#themeBtn').addEventListener('click', toggleTheme);
+
+      // Clock
+      nowClock(); setInterval(nowClock, 1000);
+
+      // Year
+      $('#year').textContent = new Date().getFullYear();
+
+      // Ticker and Lead
+      const picks = FACTS.slice(0,8);
+      renderTicker(picks);
+      const lead = FACTS[0];
+      $('#leadTitle').textContent = `${lead.emoji} ${lead.title}`;
+      $('#leadExcerpt').textContent = lead.excerpt;
+      $('#readMore').onclick = ()=>openModal(lead);
+      $('#shareBtn').onclick = ()=>shareFact(lead);
+      $('#saveBtn').onclick = ()=>saveFact(lead);
+
+      // Highlights
+      renderSide(FACTS.slice(1,5));
+
+      // Cards & Trending
+      renderCards(FACTS);
+      renderTrending(FACTS.slice().sort(()=>Math.random()-0.5).slice(0,6));
+
+      // Search
+      $('#search').addEventListener('input', applyFilters);
+      setupNav();
+
+      // Modal close
+      $('#closeModal').addEventListener('click', ()=>$('#modal').close());
+      $('#modal').addEventListener('click', (e)=>{ if(e.target.id==='modal') $('#modal').close(); });
+
+      // Bookmarks
+      renderBookmarks();
+
+      // Rotate lead every 10s
+      let i = 0; setInterval(()=>{
+        i = (i+1) % FACTS.length;
+        const f = FACTS[i];
+        $('#leadTitle').textContent = `${f.emoji} ${f.title}`;
+        $('#leadExcerpt').textContent = f.excerpt;
+        $('#readMore').onclick = ()=>openModal(f);
+        $('#shareBtn').onclick = ()=>shareFact(f);
+        $('#saveBtn').onclick = ()=>saveFact(f);
+      }, 10000);
+    })();
+  </script></body>
+</html>
